@@ -1,0 +1,30 @@
+# Intentionally insecure pod for testing Linux-level verifier findings.
+# Use only in a disposable cluster or lab environment.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: verifier-privileged-demo
+  labels:
+    app: verifier-demo
+    security-profile: privileged
+spec:
+  hostPID: true
+  hostNetwork: true
+  securityContext:
+    seccompProfile:
+      type: Unconfined
+  containers:
+    - name: shell
+      image: alpine:3.20
+      command: ["/bin/sh", "-c", "sleep 36000"]
+      securityContext:
+        privileged: true
+        allowPrivilegeEscalation: true
+      volumeMounts:
+        - name: host-root
+          mountPath: /host
+  volumes:
+    - name: host-root
+      hostPath:
+        path: /
+        type: Directory
